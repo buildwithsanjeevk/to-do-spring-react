@@ -1,7 +1,7 @@
-import Todos from "./pages/Todos"
+import Todos from './pages/Todos';
 
 function App() {
-  return <Todos/>
+  return <Todos />;
 }
 
-export default App
+export default App;
