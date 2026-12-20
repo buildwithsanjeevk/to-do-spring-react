@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import TodoForm from '../components/TodoForm';
 import type { Todo } from '../types/todo';
@@ -29,6 +29,10 @@ function Todos() {
         ];
   });
 
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+
   const addTodo = (title: string) => {
     const newTodo: Todo = {
       id: Date.now().toString(),
@@ -40,9 +44,11 @@ function Todos() {
 
   const toggleTodo = (id: string) => {
     setTodos((prev) =>
-      prev.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
-      ),
+      prev.map((todo) => {
+        if (todo.id !== id) return todo;
+
+        return { ...todo, completed: !todo.completed };
+      }),
     );
   };
 
