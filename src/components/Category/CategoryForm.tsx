@@ -65,7 +65,7 @@ export default function CategoryForm({
           </span>
         )}
       </label>
-      <div className="modal-action">
+      <div className="modal-actions">
         <button
           type="button"
           className="modal-button"
@@ -77,7 +77,7 @@ export default function CategoryForm({
 
         <button
           type="submit"
-          className="modal-button-primary"
+          className="modal-button primary"
           disabled={isSubmitting}
         >
           {isSubmitting

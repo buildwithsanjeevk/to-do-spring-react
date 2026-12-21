@@ -94,6 +94,10 @@
   margin-top: 20px;
 }
 
+.modal-form .modal-actions {
+  margin-top: 0;
+}
+
 .modal-button {
   min-height: 40px;
   padding: 8px 14px;

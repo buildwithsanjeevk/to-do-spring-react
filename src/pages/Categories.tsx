@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
-import { fetchCategories } from '../features/category/categorySlice';
+import {
+  fetchCategories,
+  updateCategory,
+} from '../features/category/categorySlice';
 import CategoryCard from '../components/Category/CategoryCard';
 import type {
   CategoryResponse,
@@ -33,7 +36,19 @@ function Categories() {
   };
 
   const onCategorySubmit = (values: CreateCategoryRequest) => {
+    if (!selectedCategory) return;
+
     console.log(`Update Category:`, selectedCategory?.id, values);
+    const result = dispatch(
+      updateCategory({
+        id: selectedCategory?.id,
+        request: { name: values.name, description: values.description },
+      }),
+    );
+
+    if (updateCategory.fulfilled.match(result)) {
+      closeEditModal();
+    }
   };
 
   const onDelete = (id: string) => {
