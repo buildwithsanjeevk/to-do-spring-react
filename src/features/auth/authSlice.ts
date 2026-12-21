@@ -1,5 +1,53 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { AuthUser } from './auth.types';
+import axios from 'axios';
+
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import type { AuthUser, LoginRequest } from './auth.types';
+
+import { getCurrentUser, loginAndFetchUser } from './authService';
+
+interface AuthRequestError {
+  status?: number;
+  message: string;
+}
+
+function toAuthRequestError(error: unknown): AuthRequestError {
+  if (axios.isAxiosError<{ message?: string }>(error)) {
+    return {
+      status: error.response?.status,
+      message:
+        error.response?.data?.message ||
+        'Request failed, please try again later',
+    };
+  }
+  return { message: 'Something went wrong, please try again later' };
+}
+export const fetchCurrentUser = createAsyncThunk<AuthUser, void>(
+  'auth/fetchCurrentUser',
+  async (_, { signal, rejectWithValue }) => {
+    try {
+      return await getCurrentUser({ signal });
+    } catch (err) {
+      if (signal.aborted) {
+        throw err;
+      }
+      return rejectWithValue(toAuthRequestError(err));
+    }
+  },
+);
+
+export const loginUser = createAsyncThunk<
+  { token: string; user: AuthUser },
+  LoginRequest
+>('auth/login', async (credentials, { signal, rejectWithValue }) => {
+  try {
+    return await loginAndFetchUser(credentials, signal);
+  } catch (err) {
+    if (signal.aborted) throw err;
+    return rejectWithValue(toAuthRequestError(err));
+  }
+});
+
+const token = localStorage.getItem('accessToken');
 
 interface AuthState {
   token: string | null;
@@ -7,16 +55,20 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   loadError: boolean;
-}
 
-const token = localStorage.getItem('accessToken');
+  isLoginLoading: boolean;
+  loginError: string | null;
+}
 
 const initialState: AuthState = {
   token,
   user: null,
-  isAuthenticated: !!token,
-  isLoading: !!token,
+  isAuthenticated: Boolean(token),
+  isLoading: Boolean(token),
   loadError: false,
+
+  isLoginLoading: false,
+  loginError: null,
 };
 
 const authSlice = createSlice({
@@ -29,37 +81,55 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.isLoading = false;
       state.loadError = false;
+
       localStorage.removeItem('accessToken');
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchCurrentUser.pending, (state) => {
+        state.isLoading = true;
+        state.loadError = false;
+      })
+      .addCase(fetchCurrentUser.fulfilled, (state, acction) => {
+        state.user = acction.payload;
+        state.isAuthenticated = true;
+        state.isLoading = false;
+        state.loadError = false;
+      })
+      .addCase(fetchCurrentUser.rejected, (state, action) => {
+        if (action.meta.aborted) return;
+        state.isLoading = false;
 
-    loginSucess: (
-      state,
-      action: PayloadAction<{ token: string; user: AuthUser }>,
-    ) => {
-      state.token = action.payload.token;
-      state.user = action.payload.user;
-      state.isAuthenticated = true;
-      state.isLoading = false;
-      state.loadError = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.isLoading = false;
+        state.loadError = true;
+        localStorage.removeItem('accessToken');
+      })
+      .addCase(loginUser.pending, (state) => {
+        state.isLoginLoading = true;
+        state.loginError = null;
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.isAuthenticated = true;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+        state.isLoginLoading = false;
+        state.loginError = null;
+        state.loadError = false;
+        localStorage.setItem('accessToken', action.payload.token);
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.isAuthenticated = false;
+        state.isLoginLoading = false;
+        if (action.meta.aborted) return;
 
-      localStorage.setItem('accessToken', action.payload.token);
-    },
-
-    restoreUser: (state, action: PayloadAction<AuthUser>) => {
-      state.user = action.payload;
-      state.isAuthenticated = true;
-      state.isLoading = false;
-      state.loadError = false;
-    },
-
-    restoreUserFailed: (state) => {
-      state.isLoading = false;
-      state.loadError = true;
-    },
+        state.loginError =
+          action.payload?.message ?? action.error.message ?? 'Login failed.';
+      });
   },
 });
 
-export const { loginSucess, logout, restoreUser, restoreUserFailed } =
-  authSlice.actions;
-
+export const { logout } = authSlice.actions;
 export default authSlice.reducer;
