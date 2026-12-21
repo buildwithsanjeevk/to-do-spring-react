@@ -1,6 +1,6 @@
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '../hooks/redux';
-import { logout } from '../features/authSlice';
+import { logout } from '../features/auth/authSlice';
 
 function Dashboard() {
   const dispatch = useDispatch();
