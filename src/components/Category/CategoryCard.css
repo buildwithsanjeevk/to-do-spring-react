@@ -151,14 +151,17 @@
 
 .category-action-button {
   display: inline-flex;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
   align-items: center;
   justify-content: center;
+  padding: 0;
   border: 1px solid #e2e8f0;
   border-radius: 9px;
   background: #fff;
   color: #64748b;
+  line-height: 1;
   cursor: pointer;
   transition:
     background-color 0.18s ease,
@@ -187,6 +190,10 @@
 .category-action-button:focus-visible {
   outline: 3px solid #a5b4fc;
   outline-offset: 2px;
+}
+
+.category-action-button:active {
+  transform: scale(0.96);
 }
 
 .category-action-button:disabled {

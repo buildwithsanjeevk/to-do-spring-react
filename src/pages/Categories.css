@@ -1,0 +1,12 @@
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+@media (max-width: 640px) {
+  .categories-grid {
+    gap: 14px;
+  }
+}

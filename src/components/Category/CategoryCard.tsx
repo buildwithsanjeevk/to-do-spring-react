@@ -1,4 +1,4 @@
-import { Pencil, Power, Trash } from 'lucide-react';
+import { Pencil, Power, Trash2 } from 'lucide-react';
 import type { CategoryResponse } from '../../features/category/category.type';
 import './CategoryCard.css';
 
@@ -62,24 +62,30 @@ export default function CategoryCard({
       <div className="category-actions">
         <button
           type="button"
+          className="category-action-button edit"
+          aria-label={`Edit ${name}`}
           title={`Edit ${name}`}
           onClick={() => onEdit(category)}
         >
-          <Pencil size={16} />
+          <Pencil size={17} aria-hidden="true" />
         </button>
         <button
           type="button"
+          className="category-action-button delete"
+          aria-label={`Delete ${name}`}
           title={`Delete ${name}`}
           onClick={() => onDelete(category.id)}
         >
-          <Trash size={16} />
+          <Trash2 size={17} aria-hidden="true" />
         </button>
         <button
           type="button"
-          title={`${category.active} ? De-Activate : Activate`}
+          className="category-action-button status"
+          aria-label={`${active ? 'Deactivate' : 'Activate'} ${name}`}
+          title={`${active ? 'Deactivate' : 'Activate'} ${name}`}
           onClick={() => onToggleStatus(category.id, !category.active)}
         >
-          <Power size={16} />
+          <Power size={17} aria-hidden="true" />
         </button>
       </div>
     </article>
