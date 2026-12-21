@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A beginner-friendly guide to the TaskFlow React todo project, authentication, Redux Toolkit async thunks, and data flow."
+    />
+    <title>TaskFlow | Project Learning Guide</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172033;
+        --muted: #5e6b82;
+        --line: #dce4ef;
+        --paper: #ffffff;
+        --canvas: #f3f6fb;
+        --brand: #5946d2;
+        --brand-dark: #4030ad;
+        --brand-soft: #eeebff;
+        --green: #147d63;
+        --green-soft: #e5f7f1;
+        --amber: #8a5a00;
+        --amber-soft: #fff4d8;
+        --code: #101827;
+        --shadow: 0 16px 40px rgb(34 49 80 / 8%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        line-height: 1.65;
+      }
+
+      a {
+        color: var(--brand-dark);
+      }
+
+      .hero {
+        padding: 64px 24px 54px;
+        background:
+          radial-gradient(ellipse at 85% 20%, rgb(255 255 255 / 24%), transparent 34%),
+          linear-gradient(125deg, #30267f, #5946d2 58%, #7968ea);
+        color: white;
+      }
+
+      .hero-inner,
+      .layout {
+        width: min(1120px, 100%);
+        margin: 0 auto;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #d9d4ff;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 760px;
+        margin-bottom: 14px;
+        font-size: clamp(2.2rem, 6vw, 4rem);
+        letter-spacing: -0.045em;
+        line-height: 1.08;
+      }
+
+      .hero p {
+        max-width: 760px;
+        margin-bottom: 26px;
+        color: #eceaff;
+        font-size: 1.08rem;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .badge {
+        padding: 5px 11px;
+        border: 1px solid rgb(255 255 255 / 28%);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 12%);
+        color: white;
+        font-size: 0.84rem;
+        font-weight: 650;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 26px;
+        padding: 28px 20px 70px;
+      }
+
+      .toc {
+        position: sticky;
+        top: 20px;
+        align-self: start;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+      }
+
+      .toc strong {
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      .toc a {
+        display: block;
+        padding: 6px 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-decoration: none;
+      }
+
+      .toc a:hover {
+        color: var(--brand-dark);
+      }
+
+      main {
+        min-width: 0;
+      }
+
+      section {
+        margin-bottom: 22px;
+        padding: clamp(20px, 4vw, 32px);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+        scroll-margin-top: 20px;
+      }
+
+      section h2 {
+        margin-bottom: 8px;
+        font-size: 1.55rem;
+        letter-spacing: -0.025em;
+      }
+
+      section h3 {
+        margin: 22px 0 8px;
+        font-size: 1.05rem;
+      }
+
+      .intro {
+        margin-bottom: 22px;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+      }
+
+      .tile {
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #fbfcff;
+      }
+
+      .tile h3 {
+        margin: 0 0 5px;
+      }
+
+      .tile p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.94rem;
+      }
+
+      th,
+      td {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      td:first-child {
+        min-width: 190px;
+        color: var(--brand-dark);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.86rem;
+      }
+
+      .flow {
+        display: grid;
+        gap: 8px;
+        margin: 16px 0;
+      }
+
+      .flow-step {
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        gap: 12px;
+        align-items: start;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fbfcff;
+      }
+
+      .step-number {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--brand-soft);
+        color: var(--brand-dark);
+        font-weight: 800;
+      }
+
+      .flow-step p {
+        margin: 2px 0 0;
+      }
+
+      .flow-step code,
+      p code,
+      li code,
+      td code {
+        padding: 2px 5px;
+        border-radius: 5px;
+        background: #eef1f7;
+        color: #342887;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.9em;
+      }
+
+      pre {
+        overflow-x: auto;
+        margin: 14px 0;
+        padding: 17px;
+        border-radius: 12px;
+        background: var(--code);
+        color: #edf2ff;
+        font-size: 0.86rem;
+        line-height: 1.6;
+      }
+
+      pre code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .callout {
+        margin: 16px 0 0;
+        padding: 14px 16px;
+        border-left: 4px solid var(--green);
+        border-radius: 9px;
+        background: var(--green-soft);
+      }
+
+      .callout.warning {
+        border-left-color: #d09114;
+        background: var(--amber-soft);
+      }
+
+      .callout p:last-child {
+        margin-bottom: 0;
+      }
+
+      .pill {
+        display: inline-block;
+        margin: 3px 4px 3px 0;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand-dark);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      ul,
+      ol {
+        padding-left: 22px;
+      }
+
+      li + li {
+        margin-top: 6px;
+      }
+
+      footer {
+        padding: 0 20px 32px;
+        color: var(--muted);
+        text-align: center;
+        font-size: 0.88rem;
+      }
+
+      @media (max-width: 760px) {
+        .hero {
+          padding: 46px 20px 38px;
+        }
+
+        .layout {
+          grid-template-columns: 1fr;
+          padding-top: 18px;
+        }
+
+        .toc {
+          position: static;
+        }
+
+        .toc nav {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 12px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">A beginner's map to the codebase</p>
+        <h1>TaskFlow Project Guide</h1>
+        <p>
+          Learn what this React app does, where its responsibilities live, and
+          how Redux Toolkit async thunks move authentication data from the UI
+          to the API and back.
+        </p>
+        <div class="badges" aria-label="Main technologies">
+          <span class="badge">React</span>
+          <span class="badge">TypeScript</span>
+          <span class="badge">Redux Toolkit</span>
+          <span class="badge">Axios</span>
+          <span class="badge">React Router</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="toc" aria-label="Guide contents">
+        <strong>On this page</strong>
+        <nav>
+          <a href="#overview">Project overview</a>
+          <a href="#architecture">Where code lives</a>
+          <a href="#thunks">Async thunk basics</a>
+          <a href="#login-flow">Login data flow</a>
+          <a href="#restore-flow">Session restore flow</a>
+          <a href="#state">Auth state</a>
+          <a href="#todos">Todos and local data</a>
+          <a href="#run">Run and explore</a>
+          <a href="#next">Learning checklist</a>
+        </nav>
+      </aside>
+
+      <main>
+        <section id="overview">
+          <h2>1. Project overview</h2>
+          <p class="intro">
+            TaskFlow is a task-management frontend with sign-in, a dashboard,
+            task screens, and category navigation. The app uses Redux for
+            shared authentication state and local component state for the
+            current Todo implementation.
+          </p>
+          <div class="grid">
+            <article class="tile">
+              <h3>Authentication</h3>
+              <p>
+                Login and current-user data are requested from the backend.
+                Redux stores the signed-in user and auth status.
+              </p>
+            </article>
+            <article class="tile">
+              <h3>Protected workspace</h3>
+              <p>
+                Dashboard, Todos, and Categories are rendered inside a
+                protected route and shared application layout.
+              </p>
+            </article>
+            <article class="tile">
+              <h3>Todo interactions</h3>
+              <p>
+                Add, complete, and delete currently update component state;
+                the list is persisted in browser localStorage.
+              </p>
+            </article>
+            <article class="tile">
+              <h3>API foundation</h3>
+              <p>
+                A shared Axios client supplies the base URL, timeout, JSON
+                header, and bearer token for requests.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section id="architecture">
+          <h2>2. Where the code lives</h2>
+          <p class="intro">
+            Each layer has a job. Keeping those jobs separate makes it easier
+            to learn, test, and change the app.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>File or folder</th>
+                  <th>Responsibility</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>src/App.tsx</td>
+                  <td>
+                    Defines routes and dispatches <code>fetchCurrentUser</code>
+                    on startup when a saved token exists but the user is not
+                    loaded yet.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/app/store.ts</td>
+                  <td>
+                    Creates the Redux store and registers the auth reducer.
+                    Redux Toolkit includes thunk middleware by default.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/features/auth/authSlice.ts</td>
+                  <td>
+                    Holds auth state, defines async thunks, handles their
+                    lifecycle actions, and provides logout.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/features/auth/authService.ts</td>
+                  <td>
+                    Performs auth HTTP requests through the shared
+                    <code>apiClient</code>. It does not render UI or update
+                    Redux state.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/features/auth/auth.types.ts</td>
+                  <td>
+                    Describes login request/response data and the authenticated
+                    user shape.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/api/axios.ts</td>
+                  <td>
+                    Configures Axios and adds the saved bearer token to
+                    outgoing requests.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/pages/Login.tsx</td>
+                  <td>
+                    Collects form input, dispatches <code>loginUser</code>,
+                    shows Redux loading/error state, and navigates after
+                    success.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/components/ProtectedRoute.tsx</td>
+                  <td>
+                    Shows a loading/error state, redirects signed-out visitors
+                    to login, or renders the protected route.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/components/AppLayout.tsx</td>
+                  <td>
+                    Displays workspace navigation and the current user's name;
+                    dispatches logout when the user signs out.
+                  </td>
+                </tr>
+                <tr>
+                  <td>src/pages/Todos.tsx</td>
+                  <td>
+                    Owns the current Todo list state and persists it in
+                    localStorage. It does not currently use a Todo API thunk.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="thunks">
+          <h2>3. Async thunk basics</h2>
+          <p>
+            A normal reducer changes state synchronously. An API request takes
+            time, so <code>createAsyncThunk</code> coordinates the request and
+            automatically dispatches lifecycle actions:
+          </p>
+          <p>
+            <span class="pill">pending</span>
+            <span class="pill">fulfilled</span>
+            <span class="pill">rejected</span>
+          </p>
+          <ul>
+            <li><strong>pending:</strong> request started; show a spinner.</li>
+            <li><strong>fulfilled:</strong> request succeeded; store the returned data.</li>
+            <li><strong>rejected:</strong> request failed or was cancelled; show an error or handle cancellation.</li>
+          </ul>
+          <p>
+            The thunk is the bridge between UI intent and async work. The
+            service makes the HTTP request; the slice's
+            <code>extraReducers</code> respond to the thunk actions.
+          </p>
+          <pre><code>dispatch(loginUser(credentials))
+  ├─ auth/login/pending
+  ├─ service calls the API
+  └─ auth/login/fulfilled OR auth/login/rejected</code></pre>
+          <p>
+            <code>signal</code> is supplied by Redux Toolkit. Passing it to
+            Axios allows an in-flight request to be cancelled, for example
+            when the startup effect is cleaned up.
+          </p>
+        </section>
+
+        <section id="login-flow">
+          <h2>4. Login: form to Redux to API and back</h2>
+          <div class="flow">
+            <div class="flow-step">
+              <span class="step-number">1</span>
+              <p>
+                The user submits the form in <code>Login.tsx</code>. The
+                component dispatches <code>loginUser(credentials)</code>.
+              </p>
+            </div>
+            <div class="flow-step">
+              <span class="step-number">2</span>
+              <p>
+                Redux Toolkit dispatches <code>loginUser.pending</code>.
+                <code>authSlice.ts</code> sets <code>isLoginLoading</code> and
+                clears the previous login error.
+              </p>
+            </div>
+            <div class="flow-step">
+              <span class="step-number">3</span>
+              <p>
+                The thunk calls <code>loginAndFetchUser</code> in
+                <code>authService.ts</code>. The service posts credentials to
+                <code>/auth/login</code>.
+              </p>
+            </div>
+            <div class="flow-step">
+              <span class="step-number">4</span>
+              <p>
+                The service uses the returned access token to request
+                <code>/auth/me</code>, then returns
+                <code>{ token, user }</code> to the thunk.
+              </p>
+            </div>
+            <div class="flow-step">
+              <span class="step-number">5</span>
+              <p>
+                On success, <code>loginUser.fulfilled</code> stores token and
+                user in Redux, saves the token in localStorage, and clears the
+                loading/error state.
+              </p>
+            </div>
+            <div class="flow-step">
+              <span class="step-number">6</span>
+              <p>
+                <code>Login.tsx</code> sees the fulfilled action and navigates
+                to <code>/dashboard</code>. On failure, the rejected reducer
+                stores an error for the form to display.
+              </p>
+            </div>
+          </div>
+          <div class="callout">
+            <p>
+              <strong>Why fetch the user after login?</strong> The login
+              response supplies the access token, while <code>/auth/me</code>
+              supplies the profile used by the dashboard and workspace layout.
+              The service returns both together so the slice can update auth
+              state in one fulfilled action.
+            </p>
+          </div>
+        </section>
+
+        <section id="restore-flow">
+          <h2>5. Page refresh: restore the session</h2>
+          <div class="flow">
+            <div class="flow-step">
+              <span class="step-number">1</span>
+              <p>
+                When the auth slice is initialized, it reads
+                <code>accessToken</code> from localStorage. The user profile
+                itself is not stored there.
+              </p>
+            </div>
+            <div class="flow-step">
+              <span class="step-number">2</span>
+              <p>
+                <code>App.tsx</code> sees a token and no user, then dispatches
+                <code>fetchCurrentUser()</code>.
+              </p>
+            </div>
+            <div class="flow-step">
+              <span class="step-number">3</span>
+              <p>
+                The thunk calls <code>getCurrentUser()</code>. The Axios
+                request interceptor reads the saved token and adds the
+                <code>Authorization: Bearer ...</code> header.
+              </p>
+            </div>
+            <div class="flow-step">
+              <span class="step-number">4</span>
+              <p>
+                <code>pending</code> makes <code>ProtectedRoute</code> show
+                loading. <code>fulfilled</code> stores the profile and allows
+                access; <code>rejected</code> updates the auth error state.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="state">
+          <h2>6. What the auth state means</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>State field</th>
+                  <th>Meaning</th>
+                  <th>Used by</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>token</td>
+                  <td>Current access token, restored from localStorage on startup.</td>
+                  <td>Axios interceptor and auth flow</td>
+                </tr>
+                <tr>
+                  <td>user</td>
+                  <td>Current profile returned by <code>/auth/me</code>.</td>
+                  <td>Dashboard and app layout</td>
+                </tr>
+                <tr>
+                  <td>isAuthenticated</td>
+                  <td>Whether Redux considers the visitor signed in.</td>
+                  <td>ProtectedRoute</td>
+                </tr>
+                <tr>
+                  <td>isLoading / loadError</td>
+                  <td>Session-restore progress and failure state.</td>
+                  <td>ProtectedRoute</td>
+                </tr>
+                <tr>
+                  <td>isLoginLoading / loginError</td>
+                  <td>Login request progress and user-facing error.</td>
+                  <td>Login page</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <code>ProtectedRoute</code> checks these values in order: wait
+            while restoring; show an error if restoration failed; redirect if
+            unauthenticated; otherwise render its nested route via
+            <code>&lt;Outlet /&gt;</code>.
+          </p>
+        </section>
+
+        <section id="todos">
+          <h2>7. Todo data is currently local</h2>
+          <p>
+            The auth flow uses Redux thunks and backend endpoints. The Todo
+            page is a separate, simpler example: it initializes local state
+            from <code>localStorage</code>, changes that state for add/toggle/
+            delete, and saves it back in an effect.
+          </p>
+          <pre><code>TodoForm event
+    ↓
+Todos.tsx state update
+    ↓
+React renders TodoList and counts
+    ↓
+useEffect saves todos to localStorage</code></pre>
+          <p>
+            This means Todos are not currently fetched from the backend and
+            are not stored in Redux. The Categories page is currently a
+            placeholder. If Todo endpoints are added later, a Todo service
+            and Todo async thunks could move network work out of the page.
+          </p>
+        </section>
+
+        <section id="run">
+          <h2>8. Run and explore the project</h2>
+          <ol>
+            <li>Install dependencies with <code>npm install</code>.</li>
+            <li>
+              Set <code>VITE_API_BASE_URL</code> in your local environment to
+              the backend API base URL.
+            </li>
+            <li>Start the app with <code>npm run dev</code>.</li>
+            <li>
+              Open <code>/login</code>, sign in, and inspect Redux actions in
+              browser devtools if Redux DevTools is available.
+            </li>
+            <li>
+              Refresh a signed-in page to observe
+              <code>fetchCurrentUser</code> restoring the session.
+            </li>
+          </ol>
+          <p>
+            Useful scripts: <code>npm run build</code> runs TypeScript checks
+            and creates a production build; <code>npm run lint</code> checks
+            source files with ESLint.
+          </p>
+        </section>
+
+        <section id="next">
+          <h2>9. A good learning order</h2>
+          <ol>
+            <li>Read <code>auth.types.ts</code> to understand API data shapes.</li>
+            <li>Read <code>authService.ts</code> to see the HTTP requests.</li>
+            <li>
+              Follow <code>loginUser</code> in <code>authSlice.ts</code> and
+              note its three lifecycle actions.
+            </li>
+            <li>
+              Follow <code>Login.tsx</code> to see how form input becomes a
+              dispatched thunk and then a navigation.
+            </li>
+            <li>
+              Trace refresh handling from <code>App.tsx</code> through
+              <code>ProtectedRoute.tsx</code>.
+            </li>
+            <li>
+              Compare the Redux auth flow with the local-state Todo flow in
+              <code>Todos.tsx</code>.
+            </li>
+          </ol>
+          <div class="callout warning">
+            <p>
+              <strong>Implementation note:</strong> check the current
+              <code>fetchCurrentUser.rejected</code> reducer before relying on
+              its behavior. It currently clears the saved token on any
+              non-cancelled restore failure, not only on HTTP 401. If only an
+              expired/invalid token should sign the user out, preserve the
+              HTTP status in the thunk's typed <code>rejectWithValue</code>
+              payload and branch on status 401.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      TaskFlow learning guide · Keep this page alongside the code and update it
+      when the data flow changes.
+    </footer>
+  </body>
+</html>
