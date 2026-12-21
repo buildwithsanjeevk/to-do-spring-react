@@ -1,4 +1,5 @@
 import type { Todo } from '../types/todo';
+import './TodoCard.css';
 
 interface TodoCardsProps {
   todo: Todo;
@@ -8,20 +9,30 @@ interface TodoCardsProps {
 
 function TodoCard({ todo, onDelete, onToggle }: TodoCardsProps) {
   return (
-    <div>
-      <span
-        style={{
-          textDecoration: todo.completed ? 'line-through' : 'none',
-        }}
-      >
-        {todo.title}
-      </span>
+    <div className={`todo-card ${todo.completed ? 'completed' : ''}`}>
+      <div className="todo-card-content">
+        <div className="todo-card-title-row">
+          <span className={`todo-status-dot ${todo.completed ? 'done' : ''}`} />
 
-      <button onClick={() => onToggle(todo.id)}>
-        {todo.completed ? 'Undo' : 'Complete'}
-      </button>
+          <h3 className="todo-card-title">{todo.title}</h3>
+        </div>
 
-      <button onClick={() => onDelete(todo.id)}>Delete</button>
+        <span
+          className={`todo-status-badge ${todo.completed ? 'done' : 'pending'}`}
+        >
+          {todo.completed ? 'Completed' : 'Pending'}
+        </span>
+      </div>
+
+      <div className="todo-card-actions">
+        <button className="btn-complete" onClick={() => onToggle(todo.id)}>
+          {todo.completed ? 'Undo' : 'Complete'}
+        </button>
+
+        <button className="btn-delete" onClick={() => onDelete(todo.id)}>
+          Delete
+        </button>
+      </div>
     </div>
   );
 }

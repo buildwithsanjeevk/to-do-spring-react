@@ -1,0 +1,29 @@
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.todo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 32px 20px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+.todo-empty h3 {
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.todo-empty p {
+  color: #64748b;
+  font-size: 14px;
+}
