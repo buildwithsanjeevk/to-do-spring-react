@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
 import type { AuthUser, LoginRequest } from './auth.types';
 
 import { getCurrentUser, loginAndFetchUser } from './authService';
@@ -37,7 +38,8 @@ export const fetchCurrentUser = createAsyncThunk<AuthUser, void>(
 
 export const loginUser = createAsyncThunk<
   { token: string; user: AuthUser },
-  LoginRequest
+  LoginRequest,
+  { rejectValue: AuthRequestError }
 >('auth/login', async (credentials, { signal, rejectWithValue }) => {
   try {
     return await loginAndFetchUser(credentials, signal);
@@ -75,6 +77,16 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
+    restoreUser: (state, action: PayloadAction<AuthUser>) => {
+      state.user = action.payload;
+      state.isAuthenticated = true;
+      state.isLoading = false;
+      state.loadError = false;
+    },
+    restoreUserFailed: (state) => {
+      state.isLoading = false;
+      state.loadError = true;
+    },
     logout: (state) => {
       state.token = null;
       state.user = null;
@@ -131,5 +143,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout } = authSlice.actions;
+export const { logout, restoreUser, restoreUserFailed } = authSlice.actions;
 export default authSlice.reducer;

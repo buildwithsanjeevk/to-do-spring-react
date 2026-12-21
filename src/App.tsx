@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import axios from 'axios';
 
 import Todos from './pages/Todos';
 import Login from './pages/Login';
@@ -9,14 +8,9 @@ import Dashboard from './pages/Dashboard';
 import Categories from './pages/Categories';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/AppLayout';
-import { apiClient } from './api/axios';
-import type { AuthUser } from './features/auth/auth.types';
-import {
-  logout,
-  restoreUser,
-  restoreUserFailed,
-} from './features/auth/authSlice';
 import { useAppDispatch, useAppSelector } from './hooks/redux';
+
+import { fetchCurrentUser } from './features/auth/authSlice';
 
 function App() {
   const dispatch = useAppDispatch();
@@ -27,25 +21,9 @@ function App() {
     if (!token || user) {
       return;
     }
+    const request = dispatch(fetchCurrentUser());
 
-    const controller = new AbortController();
-
-    apiClient
-      .get<AuthUser>('/auth/me', { signal: controller.signal })
-      .then(({ data }) => dispatch(restoreUser(data)))
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-          dispatch(logout());
-        } else {
-          dispatch(restoreUserFailed());
-        }
-      });
-
-    return () => controller.abort();
+    return () => request.abort();
   }, [dispatch, token, user]);
 
   return (
