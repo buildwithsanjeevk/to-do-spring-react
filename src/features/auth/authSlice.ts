@@ -1,22 +1,22 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-
-interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  role: 'USER' | 'ADMIN';
-}
+import type { AuthUser } from './auth.types';
 
 interface AuthState {
   token: string | null;
   user: AuthUser | null;
   isAuthenticated: boolean;
+  isLoading: boolean;
+  loadError: boolean;
 }
 
+const token = localStorage.getItem('accessToken');
+
 const initialState: AuthState = {
-  token: localStorage.getItem('accessToken'),
+  token,
   user: null,
-  isAuthenticated: !!localStorage.getItem('accessToken'),
+  isAuthenticated: !!token,
+  isLoading: !!token,
+  loadError: false,
 };
 
 const authSlice = createSlice({
@@ -27,6 +27,9 @@ const authSlice = createSlice({
       state.token = null;
       state.user = null;
       state.isAuthenticated = false;
+      state.isLoading = false;
+      state.loadError = false;
+      localStorage.removeItem('accessToken');
     },
 
     loginSucess: (
@@ -36,12 +39,27 @@ const authSlice = createSlice({
       state.token = action.payload.token;
       state.user = action.payload.user;
       state.isAuthenticated = true;
+      state.isLoading = false;
+      state.loadError = false;
 
       localStorage.setItem('accessToken', action.payload.token);
+    },
+
+    restoreUser: (state, action: PayloadAction<AuthUser>) => {
+      state.user = action.payload;
+      state.isAuthenticated = true;
+      state.isLoading = false;
+      state.loadError = false;
+    },
+
+    restoreUserFailed: (state) => {
+      state.isLoading = false;
+      state.loadError = true;
     },
   },
 });
 
-export const { loginSucess, logout } = authSlice.actions;
+export const { loginSucess, logout, restoreUser, restoreUserFailed } =
+  authSlice.actions;
 
 export default authSlice.reducer;

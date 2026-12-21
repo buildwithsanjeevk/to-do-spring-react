@@ -3,6 +3,20 @@ import { useAppSelector } from '../hooks/redux';
 
 function ProtectedRoute() {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const isLoading = useAppSelector((state) => state.auth.isLoading);
+  const loadError = useAppSelector((state) => state.auth.loadError);
+
+  if (isLoading) {
+    return <p>Loading your account...</p>;
+  }
+
+  if (loadError) {
+    return (
+      <p role="alert">
+        Unable to load your account. Please refresh the page to try again.
+      </p>
+    );
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
