@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { Toaster } from 'sonner';
 import {
   useEffect,
   useId,
@@ -52,6 +53,14 @@ export default function Modal({ open, title, onClose, children }: ModalProps) {
         </header>
         <div className="modal-content">{children}</div>
       </div>
+      {open && (
+        <Toaster
+          id="modal"
+          position="top-right"
+          richColors
+          style={{ zIndex: 10000 }}
+        />
+      )}
     </dialog>
   );
 }

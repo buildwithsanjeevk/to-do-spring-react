@@ -6,7 +6,7 @@ import type {
 import { useEffect } from 'react';
 
 interface CategoryFormProps {
-  category: CategoryResponse;
+  category: CategoryResponse | null;
   isSubmitting: boolean;
   onSubmit: (category: CreateCategoryRequest) => void;
   onCancel: () => void;

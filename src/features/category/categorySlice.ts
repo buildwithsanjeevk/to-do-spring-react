@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { CategoryResponse, CreateCategoryRequest } from './category.type';
 import {
+  createCategoryApi,
   deleteCategoryApi,
   getCategoriesApi,
   updateCategoryApi,
@@ -13,6 +14,13 @@ export const fetchCategories = createAsyncThunk<Array<CategoryResponse>, void>(
     return getCategoriesApi();
   },
 );
+
+export const createCategory = createAsyncThunk<
+  CategoryResponse,
+  { request: CreateCategoryRequest }
+>('category/createCategory', async ({ request }) => {
+  return createCategoryApi(request);
+});
 
 export const updateCategory = createAsyncThunk<
   CategoryResponse,
@@ -40,15 +48,17 @@ interface CategoryState {
   isLoading: boolean;
   isUpdating: boolean;
   isDeleting: boolean;
+  isCreating: boolean;
   error: string | null;
 }
 
 const initialState: CategoryState = {
   categories: [],
   isLoading: false,
+  isCreating: false,
   isUpdating: false,
-  error: null,
   isDeleting: false,
+  error: null,
 };
 
 const categorySlice = createSlice({
@@ -96,6 +106,18 @@ const categorySlice = createSlice({
       .addCase(deleteCategory.rejected, (state, action) => {
         state.error = action.error.message ?? 'Failed to delete Category';
         state.isDeleting = false;
+      })
+      // Delete Category
+      .addCase(createCategory.pending, (state) => {
+        state.error = null;
+        state.isCreating = true;
+      })
+      .addCase(createCategory.fulfilled, (state) => {
+        state.isCreating = false;
+      })
+      .addCase(createCategory.rejected, (state, action) => {
+        state.error = action.error.message ?? 'Failed to create Category';
+        state.isCreating = false;
       });
   },
 });

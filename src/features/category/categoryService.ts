@@ -8,6 +8,17 @@ export async function getCategoriesApi(): Promise<CategoryResponse[]> {
   return data;
 }
 
+export async function createCategoryApi(
+  request: CreateCategoryRequest,
+): Promise<CategoryResponse> {
+  const { data } = await apiClient.post<CategoryResponse>(
+    `/categories`,
+    request,
+  );
+
+  return data;
+}
+
 export async function updateCategoryApi(
   id: string,
   request: CreateCategoryRequest,

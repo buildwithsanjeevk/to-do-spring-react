@@ -1,7 +1,9 @@
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
 import {
+  createCategory,
   deleteCategory,
   fetchCategories,
   updateCategory,
@@ -27,11 +29,11 @@ function Categories() {
   const [categoryToBeDeleted, setCategoryToBeDeleted] =
     useState<CategoryResponse | null>(null);
 
-  const { categories, isLoading, isUpdating, isDeleting } = useAppSelector(
+  const [showCreateForm, setShowCreateForm] = useState<boolean>(false);
+
+  const { categories, isUpdating, isDeleting, isCreating } = useAppSelector(
     (state) => state.category,
   );
-
-  console.log({ categories, isLoading });
 
   const dispatch = useAppDispatch();
 
@@ -47,7 +49,33 @@ function Categories() {
     setSelectedCategory(null);
   };
 
+  const closeCreateModal = () => {
+    setShowCreateForm(false);
+  };
+
   const onCategorySubmit = async (values: CreateCategoryRequest) => {
+    if (showCreateForm) {
+      try {
+        await dispatch(
+          createCategory({
+            request: { name: values.name, description: values.description },
+          }),
+        ).unwrap();
+        toast.success(`Category "${values.name}" created`);
+        closeCreateModal();
+        try {
+          await dispatch(fetchCategories()).unwrap();
+        } catch {
+          toast.error(`Category created but failed to fetch all categories`);
+        }
+      } catch {
+        toast.error("Couldn't create the category", {
+          toasterId: 'modal',
+        });
+      }
+
+      return;
+    }
     if (!selectedCategory) return;
 
     console.log(`Update Category:`, selectedCategory?.id, values);
@@ -61,7 +89,9 @@ function Categories() {
       toast.success('Category Updated');
       closeEditModal();
     } catch {
-      toast.error("Couldn't update the category");
+      toast.error("Couldn't update the category", {
+        toasterId: 'modal',
+      });
     }
   };
 
@@ -97,7 +127,9 @@ function Categories() {
         toast.error('Category status updated but failed to fetch categories');
       }
     } catch {
-      toast.error('Failed to update category status');
+      toast.error('Failed to update category status', {
+        toasterId: 'modal',
+      });
     }
   };
 
@@ -132,12 +164,32 @@ function Categories() {
         toast.error('Category deleted but failed to fetch categories');
       }
     } catch {
-      toast.error('Failed to delete category');
+      toast.error('Failed to delete category', {
+        toasterId: 'modal',
+      });
     }
   };
 
   return (
     <>
+      <header className="categories-heading">
+        <div>
+          <p className="categories-eyebrow">Organize your workspace</p>
+          <h1>Categories</h1>
+          <p className="categories-heading-description">
+            Group your tasks so everything is easier to find.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="categories-create-button"
+          onClick={() => setShowCreateForm(true)}
+        >
+          <Plus size={18} aria-hidden="true" />
+          <span>Create category</span>
+        </button>
+      </header>
+
       <section className="categories-grid" aria-label="Categories">
         {categories?.map((category) => (
           <CategoryCard
@@ -186,6 +238,19 @@ function Categories() {
         confirmLabel={'Delete'}
         isLoading={isDeleting}
       />
+
+      <Modal
+        open={showCreateForm}
+        title="Create category"
+        onClose={closeCreateModal}
+      >
+        <CategoryForm
+          category={null}
+          isSubmitting={isCreating}
+          onSubmit={onCategorySubmit}
+          onCancel={closeCreateModal}
+        ></CategoryForm>
+      </Modal>
     </>
   );
 }
