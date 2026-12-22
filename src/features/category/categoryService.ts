@@ -30,6 +30,9 @@ export async function updateCategoryStatusApi(
       active: newStatus,
     },
   );
-
   return data;
+}
+
+export async function deleteCategoryApi(id: string): Promise<void> {
+  await apiClient.delete(`/categories/${id}`);
 }

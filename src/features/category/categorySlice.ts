@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { CategoryResponse, CreateCategoryRequest } from './category.type';
 import {
+  deleteCategoryApi,
   getCategoriesApi,
   updateCategoryApi,
   updateCategoryStatusApi,
@@ -27,10 +28,18 @@ export const updateCategoryStatus = createAsyncThunk<
   return updateCategoryStatusApi(id, newStatus);
 });
 
+export const deleteCategory = createAsyncThunk<void, { id: string }>(
+  'category/deleteCategory',
+  async ({ id }) => {
+    return deleteCategoryApi(id);
+  },
+);
+
 interface CategoryState {
   categories: CategoryResponse[];
   isLoading: boolean;
   isUpdating: boolean;
+  isDeleting: boolean;
   error: string | null;
 }
 
@@ -39,6 +48,7 @@ const initialState: CategoryState = {
   isLoading: false,
   isUpdating: false,
   error: null,
+  isDeleting: false,
 };
 
 const categorySlice = createSlice({
@@ -47,6 +57,7 @@ const categorySlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      // get Categories
       .addCase(fetchCategories.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -59,6 +70,7 @@ const categorySlice = createSlice({
         state.isLoading = false;
         state.error = action.error.message ?? 'Failed to get categories';
       })
+      // update Category
       .addCase(updateCategory.pending, (state) => {
         state.isUpdating = true;
         state.error = null;
@@ -73,18 +85,17 @@ const categorySlice = createSlice({
         state.isUpdating = false;
         state.error = action.error.message ?? 'Failed to update category';
       })
-      .addCase(updateCategoryStatus.pending, (state) => {
+      // Delete Category
+      .addCase(deleteCategory.pending, (state) => {
         state.error = null;
-        state.isUpdating = true;
+        state.isDeleting = true;
       })
-      .addCase(updateCategoryStatus.fulfilled, (state, action) => {
-        state.isUpdating = false;
-        state.categories.map((category) =>
-          category.id === action.payload.id ? action.payload : category,
-        );
+      .addCase(deleteCategory.fulfilled, (state) => {
+        state.isDeleting = false;
       })
-      .addCase(updateCategoryStatus.rejected, (state, action) => {
-        state.error = action.error.message ?? 'Failed to update status';
+      .addCase(deleteCategory.rejected, (state, action) => {
+        state.error = action.error.message ?? 'Failed to delete Category';
+        state.isDeleting = false;
       });
   },
 });

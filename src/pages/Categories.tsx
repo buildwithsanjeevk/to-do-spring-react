@@ -2,6 +2,7 @@ import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
 import {
+  deleteCategory,
   fetchCategories,
   updateCategory,
   updateCategoryStatus,
@@ -23,7 +24,10 @@ function Categories() {
   const [categoryForStatusChange, setCategoryForStatusChange] =
     useState<CategoryResponse | null>(null);
 
-  const { categories, isLoading, isUpdating } = useAppSelector(
+  const [categoryToBeDeleted, setCategoryToBeDeleted] =
+    useState<CategoryResponse | null>(null);
+
+  const { categories, isLoading, isUpdating, isDeleting } = useAppSelector(
     (state) => state.category,
   );
 
@@ -61,10 +65,6 @@ function Categories() {
     }
   };
 
-  const onDelete = (id: string) => {
-    console.log(`Delete category id: ${id}`);
-  };
-
   const onToggleStatus = async (id: string) => {
     const category = categories.find((category) => category.id === id);
     if (!category) {
@@ -72,9 +72,7 @@ function Categories() {
       return;
     }
 
-    setCategoryForStatusChange(
-      categories.find((category) => category.id === id) ?? null,
-    );
+    setCategoryForStatusChange(category);
   };
 
   const onUpdateStatusClose = () => {
@@ -85,13 +83,57 @@ function Categories() {
     if (!categoryForStatusChange) {
       return;
     }
-    await dispatch(
-      updateCategoryStatus({
-        id: categoryForStatusChange.id,
-        newStatus: !categoryForStatusChange?.active,
-      }),
-    );
-    setCategoryForStatusChange(null);
+    try {
+      await dispatch(
+        updateCategoryStatus({
+          id: categoryForStatusChange.id,
+          newStatus: !categoryForStatusChange?.active,
+        }),
+      ).unwrap();
+      setCategoryForStatusChange(null);
+      try {
+        await dispatch(fetchCategories()).unwrap();
+      } catch {
+        toast.error('Category status updated but failed to fetch categories');
+      }
+    } catch {
+      toast.error('Failed to update category status');
+    }
+  };
+
+  const onDeleteCategory = async (id: string) => {
+    const category = categories.find((category) => category.id === id);
+    if (!category) {
+      console.error(`unable to find category with id ${id}`);
+      return;
+    }
+
+    setCategoryToBeDeleted(category);
+  };
+
+  const onDeleteModalClose = () => {
+    setCategoryToBeDeleted(null);
+  };
+
+  const onDeleteConfirm = async () => {
+    if (!categoryToBeDeleted) {
+      return;
+    }
+    try {
+      await dispatch(
+        deleteCategory({
+          id: categoryToBeDeleted.id,
+        }),
+      ).unwrap();
+      setCategoryToBeDeleted(null);
+      try {
+        await dispatch(fetchCategories()).unwrap();
+      } catch {
+        toast.error('Category deleted but failed to fetch categories');
+      }
+    } catch {
+      toast.error('Failed to delete category');
+    }
   };
 
   return (
@@ -102,7 +144,7 @@ function Categories() {
             key={category.id}
             category={category}
             onEdit={onEdit}
-            onDelete={onDelete}
+            onDelete={onDeleteCategory}
             onToggleStatus={onToggleStatus}
           />
         ))}
@@ -133,6 +175,16 @@ function Categories() {
         onConfirm={onUpdateStatusConfirm}
         confirmLabel={categoryForStatusChange ? 'De-Active' : 'Active'}
         isLoading={isUpdating}
+      />
+
+      <ConfirmModal
+        open={categoryToBeDeleted !== null}
+        title="Delete Category"
+        message={`Are you sure to delete category: ${categoryToBeDeleted?.name}?`}
+        onClose={onDeleteModalClose}
+        onConfirm={onDeleteConfirm}
+        confirmLabel={'Delete'}
+        isLoading={isDeleting}
       />
     </>
   );
