@@ -1,5 +1,11 @@
 import { apiClient } from '../../api/axios';
-import type { CreateTodoRequest, Todo, UpdateTodoRequest } from './todo.types';
+import type {
+  CreateTodoRequest,
+  Todo,
+  TodoQueryParams,
+  TodoResponse,
+  UpdateTodoRequest,
+} from './todo.types';
 
 export const TodoService = {
   getTodoById: async (id: string): Promise<Todo> => {
@@ -28,5 +34,11 @@ export const TodoService = {
 
   deleteTodo: async (id: string): Promise<void> => {
     apiClient.delete<void>(`/todos/${id}`);
+  },
+
+  getToDos: async (params: TodoQueryParams): Promise<TodoResponse> => {
+    const { data } = await apiClient.get<TodoResponse>(`/todos`, { params });
+
+    return data;
   },
 };

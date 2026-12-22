@@ -5,6 +5,9 @@ function ProtectedRoute() {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const isLoading = useAppSelector((state) => state.auth.isLoading);
   const loadError = useAppSelector((state) => state.auth.loadError);
+  const abc = useAppSelector((state) => state.auth);
+
+  console.log({ abc });
 
   if (isLoading) {
     return <p>Loading your account...</p>;
