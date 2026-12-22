@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
 import {
@@ -35,19 +36,21 @@ function Categories() {
     setSelectedCategory(null);
   };
 
-  const onCategorySubmit = (values: CreateCategoryRequest) => {
+  const onCategorySubmit = async (values: CreateCategoryRequest) => {
     if (!selectedCategory) return;
 
     console.log(`Update Category:`, selectedCategory?.id, values);
-    const result = dispatch(
-      updateCategory({
-        id: selectedCategory?.id,
-        request: { name: values.name, description: values.description },
-      }),
-    );
-
-    if (updateCategory.fulfilled.match(result)) {
+    try {
+      await dispatch(
+        updateCategory({
+          id: selectedCategory?.id,
+          request: { name: values.name, description: values.description },
+        }),
+      ).unwrap();
+      toast.success('Category Updated');
       closeEditModal();
+    } catch {
+      toast.error("Couldn't update the category");
     }
   };
 
