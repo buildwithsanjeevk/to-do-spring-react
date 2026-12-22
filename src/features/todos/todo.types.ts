@@ -21,3 +21,11 @@ export interface CreateTodoRequest {
   categoryId: string;
   dueDate: string;
 }
+
+export interface UpdateTodoRequest {
+  title: string;
+  description: string;
+  priority: TodoPriority;
+  categoryId: string;
+  dueDate: string;
+}

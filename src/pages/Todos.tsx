@@ -5,6 +5,7 @@ import TodoList from '../components/TodoList';
 import type { Todo } from '../types/todo';
 import { useCreateTodo } from '../features/todos/useCreateTodo';
 import './Todos.css';
+import { useUpdateTodo } from '../features/todos/useUpdateTodo';
 
 function Todos() {
   const [todos, setTodos] = useState<Todo[]>(() => {
@@ -32,6 +33,7 @@ function Todos() {
   });
 
   const createTodo = useCreateTodo();
+  const updateTodo = useUpdateTodo();
 
   useEffect(() => {
     localStorage.setItem('todos', JSON.stringify(todos));
@@ -68,6 +70,19 @@ function Todos() {
       priority: 'HIGH',
       categoryId: 'e19902ae-147e-4982-a116-0f61aa18dbcd',
       dueDate: '2026-12-25',
+    });
+  };
+
+  const handleUpdateTodo = () => {
+    updateTodo.mutate({
+      id: 'a2797ba4-2b52-41ad-96a4-d9d1416a4082',
+      updateTodoRequest: {
+        title: '11 Update Status by Query 123',
+        description: 'Hello',
+        priority: 'LOW',
+        dueDate: '2026-12-21',
+        categoryId: 'e19902ae-147e-4982-a116-0f61aa18dbcd',
+      },
     });
   };
 
@@ -120,6 +135,14 @@ function Todos() {
             disabled={createTodo.isPending}
           >
             {createTodo.isPending ? 'Creating Todo...' : 'Test Create Todo API'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleUpdateTodo}
+            disabled={updateTodo.isPending}
+          >
+            {updateTodo.isPending ? 'Updating...' : 'Test Update Todo'}
           </button>
 
           {createTodo.isError && (
