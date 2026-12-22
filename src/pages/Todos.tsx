@@ -4,8 +4,9 @@ import TodoForm from '../components/TodoForm';
 import TodoList from '../components/TodoList';
 import type { Todo } from '../types/todo';
 import { useCreateTodo } from '../features/todos/useCreateTodo';
-import './Todos.css';
 import { useUpdateTodo } from '../features/todos/useUpdateTodo';
+import { useDeleteTodo } from '../features/todos/useDeleteTodo';
+import './Todos.css';
 
 function Todos() {
   const [todos, setTodos] = useState<Todo[]>(() => {
@@ -34,6 +35,7 @@ function Todos() {
 
   const createTodo = useCreateTodo();
   const updateTodo = useUpdateTodo();
+  const deleteTodo = useDeleteTodo();
 
   useEffect(() => {
     localStorage.setItem('todos', JSON.stringify(todos));
@@ -58,10 +60,6 @@ function Todos() {
     );
   };
 
-  const deleteTodo = (id: string) => {
-    setTodos((previousTodos) => previousTodos.filter((todo) => todo.id !== id));
-  };
-
   // Temporary API test for Stage 3 - Module 1
   const handleCreateTodo = () => {
     createTodo.mutate({
@@ -84,6 +82,10 @@ function Todos() {
         categoryId: 'e19902ae-147e-4982-a116-0f61aa18dbcd',
       },
     });
+  };
+
+  const handleDeleteTodo = () => {
+    deleteTodo.mutate('a2797ba4-2b52-41ad-96a4-d9d1416a4082');
   };
 
   const completedCount = todos.filter((todo) => todo.completed).length;
@@ -144,6 +146,16 @@ function Todos() {
           >
             {updateTodo.isPending ? 'Updating...' : 'Test Update Todo'}
           </button>
+          <button
+            type="button"
+            onClick={handleDeleteTodo}
+            disabled={deleteTodo.isPending}
+          >
+            {deleteTodo.isPending ? 'Deleting ...' : 'Test Delete Todo'}
+          </button>
+
+          {deleteTodo.isError && <p>{deleteTodo.error.message}</p>}
+          {deleteTodo.isSuccess && <p>Todo deleted successfully</p>}
 
           {createTodo.isError && (
             <p className="form-error">{createTodo.error.message}</p>
@@ -153,7 +165,7 @@ function Todos() {
         </section>
 
         <section className="todo-list-section">
-          <TodoList todos={todos} onDelete={deleteTodo} onToggle={toggleTodo} />
+          <TodoList todos={todos} onDelete={() => {}} onToggle={toggleTodo} />
         </section>
       </main>
     </div>

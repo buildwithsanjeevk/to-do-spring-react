@@ -25,4 +25,8 @@ export const TodoService = {
 
     return data;
   },
+
+  deleteTodo: async (id: string): Promise<void> => {
+    apiClient.delete<void>(`/todos/${id}`);
+  },
 };
