@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import TodoForm from '../components/TodoForm';
-import type { Todo } from '../types/todo';
 import TodoList from '../components/TodoList';
+import type { Todo } from '../types/todo';
+import { useCreateTodo } from '../features/todos/useCreateTodo';
 import './Todos.css';
 
 function Todos() {
@@ -30,35 +31,48 @@ function Todos() {
         ];
   });
 
+  const createTodo = useCreateTodo();
+
   useEffect(() => {
     localStorage.setItem('todos', JSON.stringify(todos));
   }, [todos]);
 
   const addTodo = (title: string) => {
-    const newTodo: Todo = {
-      id: Date.now().toString(),
-      title,
-      completed: false,
-    };
+    console.log(title);
+    // const newTodo: Todo = {
+    //   id: crypto.randomUUID(),
+    //   title,
+    //   completed: false,
+    // };
 
-    setTodos((prev) => [...prev, newTodo]);
+    // setTodos((previousTodos) => [...previousTodos, newTodo]);
   };
 
   const toggleTodo = (id: string) => {
-    setTodos((prev) =>
-      prev.map((todo) => {
-        if (todo.id !== id) return todo;
-
-        return { ...todo, completed: !todo.completed };
-      }),
+    setTodos((previousTodos) =>
+      previousTodos.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
+      ),
     );
   };
 
   const deleteTodo = (id: string) => {
-    setTodos((prev) => prev.filter((todo) => todo.id !== id));
+    setTodos((previousTodos) => previousTodos.filter((todo) => todo.id !== id));
+  };
+
+  // Temporary API test for Stage 3 - Module 1
+  const handleCreateTodo = () => {
+    createTodo.mutate({
+      title: 'Learn TanStack Query',
+      description: 'Understand useMutation',
+      priority: 'HIGH',
+      categoryId: 'e19902ae-147e-4982-a116-0f61aa18dbcd',
+      dueDate: '2026-12-25',
+    });
   };
 
   const completedCount = todos.filter((todo) => todo.completed).length;
+
   const pendingCount = todos.length - completedCount;
 
   return (
@@ -69,46 +83,53 @@ function Todos() {
         <section className="todos-heading">
           <div>
             <h1>My Tasks</h1>
-            <p>Manage your tasks and stay productive.</p>
+            <p>Manage your daily tasks and stay productive.</p>
           </div>
 
-          <span className="task-count">
-            {todos.length} {todos.length === 1 ? 'Task' : 'Tasks'}
-          </span>
+          <span>{todos.length} Total Tasks</span>
         </section>
 
         <section className="todo-stats">
-          <div className="todo-stat-card">
-            <span className="stat-label">Total Tasks</span>
-            <strong>{todos.length}</strong>
+          <div className="stat-card">
+            <h3>Total Tasks</h3>
+            <p>{todos.length}</p>
           </div>
 
-          <div className="todo-stat-card pending-stat">
-            <span className="stat-label">Pending</span>
-            <strong>{pendingCount}</strong>
+          <div className="stat-card">
+            <h3>Pending</h3>
+            <p>{pendingCount}</p>
           </div>
 
-          <div className="todo-stat-card completed-stat">
-            <span className="stat-label">Completed</span>
-            <strong>{completedCount}</strong>
+          <div className="stat-card">
+            <h3>Completed</h3>
+            <p>{completedCount}</p>
           </div>
         </section>
 
         <section className="todo-create-section">
-          <div className="section-heading">
-            <h2>Add a new task</h2>
-            <p>What would you like to accomplish?</p>
-          </div>
-
           <TodoForm onAddTodo={addTodo} />
         </section>
 
-        <section className="todo-list-section">
-          <div className="section-heading">
-            <h2>All Tasks</h2>
-            <p>Your current task list</p>
-          </div>
+        {/* Temporary API testing section */}
+        <section className="todo-create-section">
+          <h3>TanStack Query - Create Todo API Test</h3>
 
+          <button
+            type="button"
+            onClick={handleCreateTodo}
+            disabled={createTodo.isPending}
+          >
+            {createTodo.isPending ? 'Creating Todo...' : 'Test Create Todo API'}
+          </button>
+
+          {createTodo.isError && (
+            <p className="form-error">{createTodo.error.message}</p>
+          )}
+
+          {createTodo.isSuccess && <p>Todo created successfully in backend!</p>}
+        </section>
+
+        <section className="todo-list-section">
           <TodoList todos={todos} onDelete={deleteTodo} onToggle={toggleTodo} />
         </section>
       </main>
