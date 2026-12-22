@@ -6,7 +6,7 @@ interface CategoryCardProps {
   category: CategoryResponse;
   onEdit: (category: CategoryResponse) => void;
   onDelete: (id: string) => void;
-  onToggleStatus: (id: string, newStatus: boolean) => void;
+  onToggleStatus: (id: string) => void;
 }
 
 export default function CategoryCard({
@@ -83,7 +83,7 @@ export default function CategoryCard({
           className="category-action-button status"
           aria-label={`${active ? 'Deactivate' : 'Activate'} ${name}`}
           title={`${active ? 'Deactivate' : 'Activate'} ${name}`}
-          onClick={() => onToggleStatus(category.id, !category.active)}
+          onClick={() => onToggleStatus(category.id)}
         >
           <Power size={17} aria-hidden="true" />
         </button>

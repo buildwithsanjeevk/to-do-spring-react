@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../hooks/redux';
 import {
   fetchCategories,
   updateCategory,
+  updateCategoryStatus,
 } from '../features/category/categorySlice';
 import CategoryCard from '../components/Category/CategoryCard';
 import type {
@@ -13,12 +14,18 @@ import type {
 import './Categories.css';
 import Modal from '../components/Modal/Modal';
 import CategoryForm from '../components/Category/CategoryForm';
+import ConfirmModal from '../components/Modal/ConfirmModal';
 
 function Categories() {
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryResponse | null>(null);
 
-  const { categories, isLoading } = useAppSelector((state) => state.category);
+  const [categoryForStatusChange, setCategoryForStatusChange] =
+    useState<CategoryResponse | null>(null);
+
+  const { categories, isLoading, isUpdating } = useAppSelector(
+    (state) => state.category,
+  );
 
   console.log({ categories, isLoading });
 
@@ -58,8 +65,33 @@ function Categories() {
     console.log(`Delete category id: ${id}`);
   };
 
-  const onToggleStatus = (id: string, newStatus: boolean) => {
-    console.log(`update status for category id: ${id} and status=${newStatus}`);
+  const onToggleStatus = async (id: string) => {
+    const category = categories.find((category) => category.id === id);
+    if (!category) {
+      console.error(`unable to find category with id ${id}`);
+      return;
+    }
+
+    setCategoryForStatusChange(
+      categories.find((category) => category.id === id) ?? null,
+    );
+  };
+
+  const onUpdateStatusClose = () => {
+    setCategoryForStatusChange(null);
+  };
+
+  const onUpdateStatusConfirm = async () => {
+    if (!categoryForStatusChange) {
+      return;
+    }
+    await dispatch(
+      updateCategoryStatus({
+        id: categoryForStatusChange.id,
+        newStatus: !categoryForStatusChange?.active,
+      }),
+    );
+    setCategoryForStatusChange(null);
   };
 
   return (
@@ -92,6 +124,16 @@ function Categories() {
           ></CategoryForm>
         )}
       </Modal>
+
+      <ConfirmModal
+        open={categoryForStatusChange !== null}
+        title="Confirm status change"
+        message={`Are you sure to change the status of ${categoryForStatusChange?.name} to ${categoryForStatusChange?.active ? 'De-Active' : 'Active'}?`}
+        onClose={onUpdateStatusClose}
+        onConfirm={onUpdateStatusConfirm}
+        confirmLabel={categoryForStatusChange ? 'De-Active' : 'Active'}
+        isLoading={isUpdating}
+      />
     </>
   );
 }

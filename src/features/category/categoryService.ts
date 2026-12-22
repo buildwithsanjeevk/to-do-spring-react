@@ -12,7 +12,24 @@ export async function updateCategoryApi(
   id: string,
   request: CreateCategoryRequest,
 ): Promise<CategoryResponse> {
-  const { data } = await apiClient.put(`/categories/${id}`, request);
+  const { data } = await apiClient.put<CategoryResponse>(
+    `/categories/${id}`,
+    request,
+  );
+
+  return data;
+}
+
+export async function updateCategoryStatusApi(
+  id: string,
+  newStatus: boolean,
+): Promise<CategoryResponse> {
+  const { data } = await apiClient.patch<CategoryResponse>(
+    `/categories/${id}/status`,
+    {
+      active: newStatus,
+    },
+  );
 
   return data;
 }
