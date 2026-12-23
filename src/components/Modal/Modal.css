@@ -15,6 +15,15 @@
   backdrop-filter: blur(2px);
 }
 
+.app-modal [data-sonner-toaster] {
+  z-index: 10001;
+  pointer-events: none;
+}
+
+.app-modal [data-sonner-toast] {
+  pointer-events: auto;
+}
+
 .modal-surface {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;

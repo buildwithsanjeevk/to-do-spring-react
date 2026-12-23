@@ -45,4 +45,5 @@ export interface UpdateTodoRequest {
   priority: TodoPriority;
   categoryId: string;
   dueDate: string;
+  status?: TodoStatus;
 }
